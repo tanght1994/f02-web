@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>密码生成器</title>
+</head>
+<body>
+  <h1>密码生成器</h1>
+  <p><label>长度 <input id="length" type="number" min="8" max="64" value="16"></label></p>
+  <p><label><input id="symbols" type="checkbox" checked> 包含符号</label></p>
+  <button id="generate">生成</button>
+  <pre id="password"></pre>
+  <footer id="backend"></footer>
+  <script>
+    const output = document.getElementById("password");
+
+    async function generate() {
+      const params = new URLSearchParams({
+        length: document.getElementById("length").value,
+        symbols: document.getElementById("symbols").checked,
+      });
+      try {
+        const r = await fetch(`/api/password?${params}`);
+        output.textContent = r.ok ? (await r.json()).password : "长度要在 8 到 64 之间";
+      } catch {
+        output.textContent = "连不上后端";
+      }
+    }
+
+    document.getElementById("generate").addEventListener("click", generate);
+
+    fetch("/api/info")
+      .then((r) => r.json())
+      .then((d) => { document.getElementById("backend").textContent = `后端：${d.env} 环境，pod ${d.pod}`; })
+      .catch(() => { document.getElementById("backend").textContent = "连不上后端"; });
+    generate();
+  </script>
+</body>
+</html>
